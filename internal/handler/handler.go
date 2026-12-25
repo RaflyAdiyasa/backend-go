@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-// Build & Git metadata — diinjeksi saat build via ldflags -X atau runtime env
+// Build & Git metadata — diinjeksi saat build via ldflags -X atau runtime envdad
 var (
 	BuildNumber   = "local"
 	CommitSHA     = "dev"
