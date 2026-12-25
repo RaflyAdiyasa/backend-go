@@ -9,9 +9,9 @@ import (
 
 // Build & Git metadata — diinjeksi saat build via ldflags -X atau runtime envdad
 var (
-	BuildNumber   = "local"
-	CommitSHA     = "dev"
-	CommitMessage = "local development"
+	BuildNumber   = "928721"
+	CommitSHA     = "SHANYAW"
+	CommitMessage = "HARUSNYA TERBARU"
 )
 
 func init() {

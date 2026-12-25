@@ -45,7 +45,7 @@ func TestHello(t *testing.T) {
 	var body map[string]string
 	json.NewDecoder(w.Body).Decode(&body)
 	if body["message"] == "" {
-		t.Fatal("expected non-empty message")
+		t.Fatal("expected non-empty message ny")
 	}
 }
 
