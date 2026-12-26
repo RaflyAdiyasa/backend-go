@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"runtime"
 )
 
 // Build & Git metadata — diinjeksi saat build via ldflags -X atau runtime envdad
@@ -98,7 +97,6 @@ type InfoResponse struct {
 	PodIP     string `json:"pod_ip"`
 	NodeName  string `json:"node_name"`
 	NodeIP    string `json:"node_ip"`
-	Arch      string `json:"arch"`
 }
 
 // Info menampilkan lokasi pod yang melayani request ini. Selain Arch, nilainya
@@ -117,7 +115,6 @@ func Info(w http.ResponseWriter, r *http.Request) {
 		PodIP:     envOr("POD_IP", "unknown"),
 		NodeName:  envOr("NODE_NAME", "unknown"),
 		NodeIP:    envOr("NODE_IP", "unknown"),
-		Arch:      runtime.GOARCH,
 	})
 }
 

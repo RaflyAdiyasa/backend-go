@@ -11,7 +11,7 @@ Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang seb
 | `GET` | `/healthz` | Health check probe & metadata build CI | `{"status":"ok","build_number":"12","commit_sha":"a1b2c3d","commit_message":"feat: update handler"}` |
 | `GET` | `/api/v1/hello` | Contoh pesan respon mikroservis | `{"message":"Hello from Be A DevOps Employee course! 🚀","version":"dev"}` |
 | `GET` | `/api/v1/version` | Versi aplikasi runtime | `{"version":"dev"}` |
-| `GET` | `/api/v1/info` | Lokasi pod yang melayani request (pod, node, IP) | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10","arch":"amd64"}` |
+| `GET` | `/api/v1/info` | Lokasi pod yang melayani request (pod, node, IP) | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10"}` |
 
 ---
 
