@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/course/backend-go/internal/handler"
@@ -31,6 +32,7 @@ func main() {
 	r.Get("/healthz", handler.Healthz)
 	r.Get("/api/v1/hello", handler.Hello)
 	r.Get("/api/v1/version", handler.Version)
+	r.Get("/api/v1/info", handler.Info)
 
 	// ── 4. HTTP Server ──────────────────────────────────────────────────────
 	srv := &http.Server{
@@ -47,7 +49,7 @@ func main() {
 
 	// ── 5. Graceful shutdown ─────────────────────────────────────────────────
 	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, os.Interrupt)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 	<-quit
 
 	fmt.Println("\nShutting down...")

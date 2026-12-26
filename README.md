@@ -1,6 +1,6 @@
 # `backend-go` — Microservice Sample Application
 
-Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang sebagai target demonstrasi pipeline CI/CD Jenkins, GitOps ArgoCD, dan Envoy Gateway API.
+Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang sebagai target demonstrasi pipeline CI/CD AWS CodePipeline dan EKS sebagai target deploy
 
 ---
 
@@ -11,14 +11,35 @@ Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang seb
 | `GET` | `/healthz` | Health check probe & metadata build CI | `{"status":"ok","build_number":"12","commit_sha":"a1b2c3d","commit_message":"feat: update handler"}` |
 | `GET` | `/api/v1/hello` | Contoh pesan respon mikroservis | `{"message":"Hello from Be A DevOps Employee course! 🚀","version":"dev"}` |
 | `GET` | `/api/v1/version` | Versi aplikasi runtime | `{"version":"dev"}` |
+| `GET` | `/api/v1/info` | Lokasi pod yang melayani request (pod, node, IP) | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10","arch":"amd64"}` |
+
+---
+
+## 📍 Konfigurasi `/api/v1/info` di EKS
+
+Tambahkan env var berikut pada container di manifest Deployment. Tanpa ini, `pod_name` memakai hostname container dan field lokasi lainnya bernilai `unknown`.
+
+```yaml
+env:
+  - name: POD_NAME
+    valueFrom: { fieldRef: { fieldPath: metadata.name } }
+  - name: POD_NAMESPACE
+    valueFrom: { fieldRef: { fieldPath: metadata.namespace } }
+  - name: POD_IP
+    valueFrom: { fieldRef: { fieldPath: status.podIP } }
+  - name: NODE_NAME
+    valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+  - name: NODE_IP
+    valueFrom: { fieldRef: { fieldPath: status.hostIP } }
+```
 
 ---
 
 ## 🧩 Metadata Build & Injeksi Compile-Time
 
-Binary Go di-compile menggunakan flag `-ldflags -X` yang menginjeksi variabel metadata secara permanen ke dalam struct handler saat proses build di Jenkins:
+Binary Go di-compile menggunakan flag `-ldflags -X` yang menginjeksi variabel metadata secara permanen ke dalam struct handler saat proses build di CodePipeline/CodeBuild:
 
-- `BuildNumber`: Diambil dari `$BUILD_NUMBER` Jenkins.
+- `BuildNumber`: Diambil dari `$BUILD_NUMBER` CodePipeline/CodeBuild.
 - `CommitSHA`: Diambil dari `git rev-parse --short HEAD`.
 - `CommitMessage`: Diambil dari `git log -1 --pretty=%s`.
 

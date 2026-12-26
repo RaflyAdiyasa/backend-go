@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 
 	"github.com/course/backend-go/internal/handler"
@@ -66,5 +67,38 @@ func TestVersion(t *testing.T) {
 	json.NewDecoder(w.Body).Decode(&body)
 	if body["version"] != "test-123" {
 		t.Fatalf("expected version=test-123, got %s", body["version"])
+	}
+}
+
+// TestInfo memverifikasi nilai Downward API dan fallback saat env var kosong.
+func TestInfo(t *testing.T) {
+	hostname, err := os.Hostname()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name, podName, nodeName string
+		wantPod, wantNode       string
+	}{
+		{"env terisi", "backend-go-abc", "node-1", "backend-go-abc", "node-1"},
+		{"env kosong", "", "", hostname, "unknown"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("POD_NAME", tt.podName)
+			t.Setenv("NODE_NAME", tt.nodeName)
+
+			w := httptest.NewRecorder()
+			handler.Info(w, httptest.NewRequest(http.MethodGet, "/api/v1/info", nil))
+
+			var body handler.InfoResponse
+			if err := json.NewDecoder(w.Body).Decode(&body); err != nil {
+				t.Fatal(err)
+			}
+			if body.PodName != tt.wantPod || body.NodeName != tt.wantNode {
+				t.Fatalf("expected pod=%s node=%s, got %+v", tt.wantPod, tt.wantNode, body)
+			}
+		})
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"runtime"
 )
 
 // Build & Git metadata — diinjeksi saat build via ldflags -X atau runtime envdad
@@ -63,7 +64,7 @@ func Hello(w http.ResponseWriter, r *http.Request) {
 
 // fetchGreetingFromDB mensimulasikan query DB
 func fetchGreetingFromDB() string {
-	return "Hello from Be A DevOps Employee course!"
+	return "Hello Everyone"
 }
 
 // callExternalVersionAPI mensimulasikan panggilan ke external HTTP API
@@ -87,4 +88,42 @@ func Version(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{
 		"version": version,
 	})
+}
+
+// ─── Info ──────────────────────────────────────────────────────────────────
+
+type InfoResponse struct {
+	PodName   string `json:"pod_name"`
+	Namespace string `json:"namespace"`
+	PodIP     string `json:"pod_ip"`
+	NodeName  string `json:"node_name"`
+	NodeIP    string `json:"node_ip"`
+	Arch      string `json:"arch"`
+}
+
+// Info menampilkan lokasi pod yang melayani request ini. Selain Arch, nilainya
+// berasal dari env var yang diisi Downward API di manifest Deployment.
+func Info(w http.ResponseWriter, r *http.Request) {
+	// Di Kubernetes hostname container secara default sama dengan nama pod.
+	hostname, err := os.Hostname()
+	if err != nil {
+		hostname = "unknown"
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(InfoResponse{
+		PodName:   envOr("POD_NAME", hostname),
+		Namespace: envOr("POD_NAMESPACE", "unknown"),
+		PodIP:     envOr("POD_IP", "unknown"),
+		NodeName:  envOr("NODE_NAME", "unknown"),
+		NodeIP:    envOr("NODE_IP", "unknown"),
+		Arch:      runtime.GOARCH,
+	})
+}
+
+func envOr(key, fallback string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+	return fallback
 }

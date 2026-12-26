@@ -1,0 +1,31 @@
+version: 0.2
+
+env:
+  variables:
+    ECR_REPO: rl/backend-go
+  exported-variables:
+    - IMAGE_TAG
+
+phases:
+  pre_build:
+    commands:
+      - docker --version
+      - export IMAGE_TAG="b${CODEBUILD_BUILD_NUMBER}-$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)"
+      - export COMMIT_SHA=$(git rev-parse HEAD)
+      - export COMMIT_MESSAGE="$(git log -1 --pretty=%s)"
+      - echo "Logging in to ECR..."
+      - aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $ECR_URI
+
+  build:
+    on-failure: ABORT
+    commands:
+      - docker build --load --build-arg BUILD_NUMBER=$CODEBUILD_BUILD_NUMBER --build-arg "COMMIT_MESSAGE=$COMMIT_MESSAGE" --build-arg COMMIT_SHA=$COMMIT_SHA -t $ECR_URI/rl/backend-go:$IMAGE_TAG .
+      - docker image ls
+
+  post_build:
+    commands:
+      - docker push $ECR_URI/rl/backend-go:$IMAGE_TAG
+
+artifacts:
+  files:
+    - k8s/deployment.yaml
