@@ -18,7 +18,7 @@ spec:
       serviceAccountName: backend-go
       containers:
         - name: backend-go
-          image: huan271/backend-go-s3:1
+          image: 279199663312.dkr.ecr.ap-southeast-2.amazonaws.com/rl/backend-go:$IMAGE_TAG
           ports:
             - containerPort: 4000
           env:
