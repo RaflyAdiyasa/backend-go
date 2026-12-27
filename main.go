@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/course/backend-go/internal/handler"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -33,6 +35,7 @@ func main() {
 	r.Get("/api/v1/hello", handler.Hello)
 	r.Get("/api/v1/version", handler.Version)
 	r.Get("/api/v1/info", handler.Info)
+	registerLogRoute(r)
 
 	// ── 4. HTTP Server ──────────────────────────────────────────────────────
 	srv := &http.Server{
@@ -59,4 +62,21 @@ func main() {
 		log.Fatalf("Server forced to shutdown: %v", err)
 	}
 	fmt.Println("Server stopped.")
+}
+
+// registerLogRoute mendaftarkan GET /log jika LOG_BUCKET diisi. Kegagalan di
+// sini hanya mematikan fitur log, bukan aplikasinya.
+func registerLogRoute(r chi.Router) {
+	bucket := os.Getenv("LOG_BUCKET")
+	if bucket == "" {
+		log.Println("LOG_BUCKET is empty, /log endpoint disabled")
+		return
+	}
+
+	cfg, err := config.LoadDefaultConfig(context.Background())
+	if err != nil {
+		log.Printf("AWS config error, /log endpoint disabled: %v\n", err)
+		return
+	}
+	r.Method(http.MethodGet, "/log", handler.NewLogHandler(s3.NewFromConfig(cfg), bucket, os.Getenv("LOG_PREFIX")))
 }

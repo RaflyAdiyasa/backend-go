@@ -1,6 +1,6 @@
 # `backend-go` — Microservice Sample Application
 
-Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang sebagai target demonstrasi pipeline CI/CD AWS CodePipeline dan EKS sebagai target deploy
+Aplikasi microservice berbasis **Go 1.25** dan **Chi Router** yang dirancang sebagai target demonstrasi pipeline CI/CD AWS CodePipeline dan EKS sebagai target deploy
 
 ---
 
@@ -12,6 +12,7 @@ Aplikasi microservice berbasis **Go 1.22** dan **Chi Router** yang dirancang seb
 | `GET` | `/api/v1/hello` | Contoh pesan respon mikroservis | `{"message":"Hello from Be A DevOps Employee course! 🚀","version":"dev"}` |
 | `GET` | `/api/v1/version` | Versi aplikasi runtime | `{"version":"dev"}` |
 | `GET` | `/api/v1/info` | Lokasi pod yang melayani request (pod, node, IP) | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10"}` |
+| `GET` | `/log` | Log CodeBuild terbaru dari S3 (maks. 5 MiB pertama). Aktif jika `LOG_BUCKET` diisi; prefix dari `LOG_PREFIX` | teks biasa, dengan header `X-Log-Key` dan `X-Log-Time` |
 
 ---
 

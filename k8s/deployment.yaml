@@ -15,9 +15,10 @@ spec:
       labels:
         app: backend-go
     spec:
+      serviceAccountName: backend-go
       containers:
         - name: backend-go
-          image: 279199663312.dkr.ecr.ap-southeast-2.amazonaws.com/rl/backend-go:$IMAGE_TAG
+          image: huan271/backend-go-s3:1
           ports:
             - containerPort: 4000
           env:
@@ -41,6 +42,12 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.hostIP
+            - name: AWS_REGION
+              value: ap-southeast-2
+            - name: LOG_BUCKET
+              value: "rl-log-1930"
+            - name: LOG_PREFIX
+              value: "log/codebuild-pipeline/1/"
           readinessProbe:
             httpGet:
               path: /healthz
