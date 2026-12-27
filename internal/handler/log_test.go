@@ -161,7 +161,7 @@ func TestLogNotFound(t *testing.T) {
 
 // TestLogS3Error memverifikasi detail error tidak bocor ke response.
 func TestLogS3Error(t *testing.T) {
-	secret := errors.New("AccessDenied: arn:aws:iam::123:role/secret")
+	secret := errors.New("AccessDenied: arn:aws:iam::**")
 	pages := [][]types.Object{{object("logs/a", 0)}}
 
 	for name, f := range map[string]*fakeS3{
