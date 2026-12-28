@@ -90,7 +90,7 @@ func TestInfo(t *testing.T) {
 			t.Setenv("NODE_NAME", tt.nodeName)
 
 			w := httptest.NewRecorder()
-			handler.Info(w, httptest.NewRequest(http.MethodGet, "/api/v1/info", nil))
+			handler.Info(w, httptest.NewRequest(http.MethodGet, "/info", nil))
 
 			var body handler.InfoResponse
 			if err := json.NewDecoder(w.Body).Decode(&body); err != nil {
@@ -98,6 +98,9 @@ func TestInfo(t *testing.T) {
 			}
 			if body.PodName != tt.wantPod || body.NodeName != tt.wantNode {
 				t.Fatalf("expected pod=%s node=%s, got %+v", tt.wantPod, tt.wantNode, body)
+			}
+			if body.BuildNumber != handler.BuildNumber || body.CommitSHA != handler.CommitSHA || body.CommitMessage != handler.CommitMessage {
+				t.Fatalf("unexpected build metadata: %+v", body)
 			}
 		})
 	}

@@ -34,7 +34,7 @@ func main() {
 	r.Get("/healthz", handler.Healthz)
 	r.Get("/api/v1/hello", handler.Hello)
 	r.Get("/api/v1/version", handler.Version)
-	r.Get("/api/v1/info", handler.Info)
+	r.Get("/info", handler.Info)
 	registerLogRoute(r)
 
 	// ── 4. HTTP Server ──────────────────────────────────────────────────────

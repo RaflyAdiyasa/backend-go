@@ -9,14 +9,14 @@ Aplikasi microservice berbasis **Go 1.25** dan **Chi Router** yang dirancang seb
 | Method | Endpoint | Deskripsi | Contoh Response |
 |---|---|---|---|
 | `GET` | `/healthz` | Health check probe & metadata build CI | `{"status":"ok","build_number":"12","commit_sha":"a1b2c3d","commit_message":"feat: update handler"}` |
-| `GET` | `/api/v1/hello` | Contoh pesan respon mikroservis | `{"message":"Hello from Be A DevOps Employee course! 🚀","version":"dev"}` |
+| `GET` | `/api/v1/hello` | Contoh pesan respon mikroservis | `{"message":"Hello ","version":"dev"}` |
 | `GET` | `/api/v1/version` | Versi aplikasi runtime | `{"version":"dev"}` |
-| `GET` | `/api/v1/info` | Lokasi pod yang melayani request (pod, node, IP) | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10"}` |
+| `GET` | `/info` | Lokasi pod yang melayani request (pod, node, IP) & metadata build CI | `{"pod_name":"backend-go-7d9f-x2x","namespace":"default","pod_ip":"10.0.1.23","node_name":"ip-10-0-1-10.ap-southeast-2.compute.internal","node_ip":"10.0.1.10","build_number":"12","commit_sha":"a1b2c3d","commit_message":"feat: update handler"}` |
 | `GET` | `/log` | Log CodeBuild terbaru dari S3 (maks. 5 MiB pertama). Aktif jika `LOG_BUCKET` diisi; prefix dari `LOG_PREFIX` | teks biasa, dengan header `X-Log-Key` dan `X-Log-Time` |
 
 ---
 
-## 📍 Konfigurasi `/api/v1/info` di EKS
+## 📍 Konfigurasi `/info` di EKS
 
 Tambahkan env var berikut pada container di manifest Deployment. Tanpa ini, `pod_name` memakai hostname container dan field lokasi lainnya bernilai `unknown`.
 
